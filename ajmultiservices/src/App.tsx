@@ -340,22 +340,58 @@ function About() {
 
 function Work() {
   return (
-    <section id="work" className="section bg-[#5A7ACD]">
-      <div className="container-edge text-[#fffcf2]">
+    <section id="work" className="relative overflow-hidden bg-[#1a2d52] py-16 lg:py-24">
+      {/* Subtle noise texture overlay */}
+      <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]" />
+      {/* Radial glow from center */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(90,122,205,0.28),transparent_65%)]" />
+
+      <div className="container-edge-freewidth relative z-1 px-4">
+        {/* Section header */}
         <div className="max-w-2xl">
-          <p className="kicker">Gallery</p>
-          <h2 className="h2 mt-1">Recent work</h2>
-          <p className=" mt-3">Gotta swap these for the real before/after</p>
+          <p className="text-sm font-semibold tracking-wide text-[#7fa3e8]">Gallery</p>
+          <h2 className="mt-1 text-2xl font-bold tracking-tight text-white sm:text-3xl">Recent work</h2>
+          <p className="mt-4 text-[15px] leading-7 text-white/60">A snapshot of projects we're proud of — inside and out.</p>
         </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-2">
-          {projects.map((p) => (
-            <a key={p.id} href="#quote" className="group block">
-              <div className="overflow-hidden rounded-[--radius] border border-[--line] bg-white shadow-sm">
-                <img src={p.image} alt={p.title} className="lg:h-80 h-40 w-full object-cover transition-transform group-hover:scale-[1.10]" />
-                <div className="p-3 text-sm font-semibold text-slate-800">{p.title}</div>
+        {/* 2-column grid — 1 col on mobile */}
+        <div className="mt-12 grid gap-6 sm:mt-14 lg:mt-16 lg:grid-cols-2 lg:gap-8">
+          {projects.map((p, index) => (
+            <motion.a
+              key={p.id}
+              href="#quote"
+              className="group relative block overflow-hidden ring-1 ring-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.32)] transition-all duration-300 hover:ring-[#5A7ACD]/60 hover:shadow-[0_20px_52px_rgba(0,0,0,0.45)]"
+              initial={{ opacity: 0, y: 28 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
+            >
+              {/* Image */}
+              <div className="overflow-hidden">
+                <img
+                  src={p.image}
+                  alt={p.title}
+                  className="h-52 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] sm:h-64 lg:h-80"
+                />
               </div>
-            </a>
+
+              {/* Bottom gradient scrim — only covers lower ~40% so the image stays visible */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0d1c38]/90 via-[#0d1c38]/50 to-transparent" />
+
+              {/* Title over image */}
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between px-5 py-4">
+                <p className="text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
+                  {p.title}
+                </p>
+                {/* Arrow hint */}
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white/80 ring-1 ring-white/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-[#5A7ACD] group-hover:text-white group-hover:ring-[#5A7ACD]">
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                </span>
+              </div>
+
+              {/* Top accent line on hover */}
+              <div className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#5A7ACD] to-[#7fa3e8] transition-transform duration-300 ease-out group-hover:scale-x-100" />
+            </motion.a>
           ))}
         </div>
       </div>
@@ -365,30 +401,86 @@ function Work() {
 
 function Reviews() {
   return (
-    <section id="reviews" className="section bg-[#F5F2F2]">
-      <div className="container-edge">
-        <div className="max-w-2xl">
+    <section id="reviews" className="relative overflow-hidden bg-[radial-gradient(circle_at_top,#ffffff_0%,#F5F2F2_48%,#d7e3f7_100%)] py-16 lg:py-24">
+      {/* Subtle dot-grid decoration — mirrors Services section */}
+      <div className="pointer-events-none absolute inset-0 opacity-[0.18] [background-image:radial-gradient(#5A7ACD_1px,transparent_1px)] [background-size:24px_24px]" />
+
+      <div className="container-edge-freewidth relative z-1 flex flex-col items-center px-4">
+        {/* Section header */}
+        <div className="max-w-3xl text-center lg:text-left">
           <p className="kicker">Reviews</p>
-          <h2 className="h2 mt-1">What clients say</h2>
-          <p className="p mt-3">A few highlights—add more as you collect them.</p>
+          <h2 className="h2 mt-1 text-2xl sm:text-3xl">What our clients say</h2>
+          <p className="p mt-4">Real feedback from homeowners and businesses across Central Florida.</p>
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-3">
-          {reviews.map((r) => (
-            <Card key={r.id}>
-              <CardHeader>
-                <CardTitle className="text-base">{r.name}</CardTitle>
-                <CardDescription>
-                  <div className="mt-2 flex items-center gap-1 text-amber-500">
+        {/* Cards grid — stretch keeps all cards the same height */}
+        <div className="mt-12 grid w-full max-w-7xl items-stretch gap-6 sm:mt-14 lg:mt-16 lg:grid-cols-3 lg:gap-10">
+          {reviews.map((r, index) => {
+            const initials = r.name
+              .split(" ")
+              .map((w) => w[0])
+              .join("")
+              .toUpperCase()
+              .slice(0, 2);
+
+            return (
+              <motion.div
+                key={r.id}
+                className="flex"
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.25 }}
+                transition={{ duration: 0.5, delay: index * 0.12, ease: "easeOut" }}
+              >
+                <div className="group relative flex w-full flex-col border border-white/70 bg-linear-to-br from-white/95 to-slate-100/85 p-6 shadow-lg shadow-slate-900/5 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#5A7ACD]/30 hover:shadow-xl hover:shadow-slate-900/12 sm:p-7">
+
+                  {/* Decorative large quote mark — top-right */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-5 top-4 select-none font-serif text-[96px] leading-none text-[#5A7ACD]/10 transition-colors duration-300 group-hover:text-[#5A7ACD]/18"
+                  >
+                    "
+                  </span>
+
+                  {/* Stars */}
+                  <div className="flex items-center gap-0.5 text-amber-400">
                     {Array.from({ length: 5 }).map((_, i) => (
-                      <Star key={i} className={"h-4 w-4 " + (i < r.rating ? "" : "opacity-30")} fill="currentColor" />
+                      <Star
+                        key={i}
+                        className={"h-4 w-4 transition-transform duration-200 group-hover:scale-110 " + (i < r.rating ? "" : "opacity-25")}
+                        fill="currentColor"
+                        style={{ transitionDelay: `${i * 30}ms` }}
+                      />
                     ))}
                   </div>
-                  <p className="mt-3 text-[15px] leading-7 text-slate-700">{r.text}</p>
-                </CardDescription>
-              </CardHeader>
-            </Card>
-          ))}
+
+                  {/* Review body */}
+                  <p className="relative mt-4 flex-1 text-[15px] italic leading-7 text-slate-600">
+                    "{r.text}"
+                  </p>
+
+                  {/* Thin divider */}
+                  <div className="mt-5 h-px w-full bg-gradient-to-r from-transparent via-slate-200 to-transparent" />
+
+                  {/* Avatar + name row */}
+                  <div className="mt-5 flex items-center gap-3">
+                    {/* Circular avatar with initials */}
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#5A7ACD]/15 ring-2 ring-[#5A7ACD]/20 transition-all duration-300 group-hover:bg-[#5A7ACD]/25 group-hover:ring-[#5A7ACD]/35">
+                      <span className="text-xs font-bold tracking-tight text-[#5A7ACD]">
+                        {initials}
+                      </span>
+                    </div>
+
+                    {/* Name + label */}
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold text-slate-800">{r.name}</p>
+                      <p className="text-xs text-slate-500">Residential Painting Client</p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
