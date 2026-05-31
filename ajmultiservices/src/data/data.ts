@@ -13,10 +13,11 @@ export const services: Service[] = [
 ];
 
 export const projects: Project[] = [
-  { id: "p1", title: "Exterior Repaint", image: "/work/work-1.jpg" },
-  { id: "p2", title: "Interior Refresh", image: "/work/work-2.jpg" },
-  { id: "p3", title: "Cabinet Refinishing", image: "/work/work-3.jpg" },
-  { id: "p4", title: "Deck & Fence Stain", image: "/work/work-4.jpg" },
+  { id: "p1", title: "Exterior Repaint",    image: "/work/work-1.webp" },
+  { id: "p2", title: "Interior Refresh",    image: "/work/work-2.webp" },
+  { id: "p3", title: "Cabinet Refinishing", image: "/work/work-3.webp" },
+  { id: "p4", title: "Deck & Fence Stain",  image: "/work/work-4.webp" },
+  { id: "p5", title: "Full Room Repaint",   image: "/work/work-5.webp" },
 ];
 
 export const reviews: Review[] = [

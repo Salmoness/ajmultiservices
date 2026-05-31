@@ -339,14 +339,38 @@ function About() {
 }
 
 function Work() {
+  // Explicit 12-col grid placement for each card on desktop.
+  //
+  // 6 rows × 180px — three equal 4-col columns:
+  //
+  //  1   5   9   13
+  //  ┌───┬───┬───┐  ← row 1 (180px)
+  //  │ 1 │   │ 3 │  ← row 2 (180px)
+  //  │4w │ 2 │4w │  ← row 3 (180px)
+  //  ├───┤6r ├───┤  ← row 4 (180px)
+  //  │ 4 │   │ 5 │  ← row 5 (180px)
+  //  │4w │   │4w │  ← row 6 (180px)
+  //  └───┴───┴───┘  ← row 7
+  //
+  //  img1,3,4,5 → portrait (4 cols × 3 rows = 428px × 540px)
+  //  img2       → tall center strip (4 cols × 6 rows = 428px × 1080px)
+  //
+  const cells: { col: string; row: string; mobileH: string }[] = [
+    { col: "lg:col-start-1 lg:col-end-5", row: "lg:row-start-1 lg:row-end-4", mobileH: "h-72" }, // top-left  — 3 rows (540px) portrait ✓
+    { col: "lg:col-start-5 lg:col-end-9", row: "lg:row-start-1 lg:row-end-7", mobileH: "h-80" }, // center    — 6 rows (1080px) tall portrait ✓
+    { col: "lg:col-start-9 lg:col-end-13", row: "lg:row-start-1 lg:row-end-4", mobileH: "h-72" }, // top-right — 3 rows (540px) portrait ✓
+    { col: "lg:col-start-1 lg:col-end-5", row: "lg:row-start-4 lg:row-end-7", mobileH: "h-72" }, // bot-left  — 3 rows (540px) portrait ✓
+    { col: "lg:col-start-9 lg:col-end-13", row: "lg:row-start-4 lg:row-end-7", mobileH: "h-72" }, // bot-right — 3 rows (540px) portrait ✓
+  ];
+
   return (
     <section id="work" className="relative overflow-hidden bg-[#1a2d52] py-16 lg:py-24">
-      {/* Subtle noise texture overlay */}
+      {/* Subtle dot-texture */}
       <div className="pointer-events-none absolute inset-0 opacity-[0.06] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]" />
-      {/* Radial glow from center */}
+      {/* Radial blue glow from top */}
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(90,122,205,0.28),transparent_65%)]" />
 
-      <div className="container-edge-freewidth relative z-1 px-4">
+      <div className="mx-auto max-w-[90vw] relative z-1 px-4 sm:px-6 lg:px-8">
         {/* Section header */}
         <div className="max-w-2xl">
           <p className="text-sm font-semibold tracking-wide text-[#7fa3e8]">Gallery</p>
@@ -354,45 +378,47 @@ function Work() {
           <p className="mt-4 text-[15px] leading-7 text-white/60">A snapshot of projects we're proud of — inside and out.</p>
         </div>
 
-        {/* 2-column grid — 1 col on mobile */}
-        <div className="mt-12 grid gap-6 sm:mt-14 lg:mt-16 lg:grid-cols-2 lg:gap-8">
-          {projects.map((p, index) => (
-            <motion.a
-              key={p.id}
-              href="#quote"
-              className="group relative block overflow-hidden ring-1 ring-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.32)] transition-all duration-300 hover:ring-[#5A7ACD]/60 hover:shadow-[0_20px_52px_rgba(0,0,0,0.45)]"
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: 0.5, delay: index * 0.1, ease: "easeOut" }}
-            >
-              {/* Image */}
-              <div className="overflow-hidden">
+        {/* 12-column bento grid
+            Mobile : 1 column, explicit heights per card
+            Desktop: explicit col/row line placement, rows fixed at 260px each */}
+        <div className="mt-12 grid grid-cols-1 gap-3 sm:mt-14 lg:mt-16 lg:grid-cols-12 lg:[grid-template-rows:180px_180px_180px_180px_180px_180px] lg:gap-3">
+          {projects.map((p, index) => {
+            const cell = cells[index] ?? { col: "", row: "", mobileH: "h-56" };
+            return (
+              <motion.a
+                key={p.id}
+                href="#quote"
+                className={`group relative overflow-hidden ring-1 ring-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.32)] transition-all duration-300 hover:ring-[#5A7ACD]/55 hover:shadow-[0_20px_52px_rgba(0,0,0,0.48)] ${cell.col} ${cell.row} ${cell.mobileH} lg:h-auto`}
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.1 }}
+                transition={{ duration: 0.5, delay: index * 0.07, ease: "easeOut" }}
+              >
+                {/* Full-bleed image fills the entire grid cell */}
                 <img
                   src={p.image}
                   alt={p.title}
-                  className="h-52 w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.06] sm:h-64 lg:h-80"
+                  className="absolute inset-0 h-full w-full object-cover will-change-transform transition-transform duration-500 ease-out group-hover:scale-[1.05]"
                 />
-              </div>
 
-              {/* Bottom gradient scrim — only covers lower ~40% so the image stays visible */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0d1c38]/90 via-[#0d1c38]/50 to-transparent" />
+                {/* Gradient scrim — bottom 40% only so image stays readable */}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-[#0d1c38]/92 via-[#0d1c38]/50 to-transparent" />
 
-              {/* Title over image */}
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between px-5 py-4">
-                <p className="text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
-                  {p.title}
-                </p>
-                {/* Arrow hint */}
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white/80 ring-1 ring-white/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-[#5A7ACD] group-hover:text-white group-hover:ring-[#5A7ACD]">
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                </span>
-              </div>
+                {/* Title + arrow */}
+                <div className="absolute inset-x-0 bottom-0 flex items-end justify-between px-5 py-4">
+                  <p className="text-[15px] font-semibold leading-snug text-white drop-shadow-sm">
+                    {p.title}
+                  </p>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white/80 ring-1 ring-white/20 backdrop-blur-sm transition-all duration-300 group-hover:bg-[#5A7ACD] group-hover:ring-[#5A7ACD]">
+                    <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
+                  </span>
+                </div>
 
-              {/* Top accent line on hover */}
-              <div className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#5A7ACD] to-[#7fa3e8] transition-transform duration-300 ease-out group-hover:scale-x-100" />
-            </motion.a>
-          ))}
+                {/* Top accent sweep on hover */}
+                <div className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-gradient-to-r from-[#5A7ACD] to-[#7fa3e8] transition-transform duration-300 ease-out group-hover:scale-x-100" />
+              </motion.a>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -500,43 +526,156 @@ function Quote() {
   };
 
   return (
-    <section id="quote" className="section border-t border-[--line] bg-[#5A7ACD]">
-      <div className="container-edge-freewidth w-[95%] lg:w-[65%] grid gap-10 lg:grid-cols-2">
-        <div className="text-[#fffcf2] flex flex-col items-left justify-center">
-          <p className="kicker">Get a free quote</p>
-          <h2 className="text-5xl font-extrabold spacing mt-1">Tell us about your project</h2>
-          <p className="text-md mt-4">Include room sizes, surfaces, and your timeline. If you have photos, mention it and we’ll request them.</p>
-          <div className="mt-8 grid gap-3 text-sm">
-            <a className="inline-flex items-center gap-2 hover:text-[--ink]" href="tel:+14075550123"><Phone className="h-4 w-4" /> (407) 555-0123</a>
-            <a className="inline-flex items-center gap-2 hover:text-[--ink]" href="mailto:quotes@ajmultiservices.com"><Mail className="h-4 w-4" /> quotes@ajmultiservices.com</a>
-            <span className="inline-flex items-center gap-2"><MapPin className="h-4 w-4" /> Orlando, FL</span>
-          </div>
-        </div>
+    <section id="quote" className="relative overflow-hidden bg-gradient-to-b from-[#17243d] via-[#152342] to-[#1c2d52] py-28 lg:py-40">
+      {/* Premium dot-grid texture overlay */}
+      <div className="pointer-events-none absolute inset-0 opacity-[0.04] [background-image:radial-gradient(#ffffff_1px,transparent_1px)] [background-size:24px_24px]" />
+      
+      {/* Subtle modern radial glows */}
+      <div className="pointer-events-none absolute left-0 top-0 h-full w-full bg-[radial-gradient(ellipse_at_30%_35%,rgba(90,122,205,0.22),transparent_60%)]" />
+      <div className="pointer-events-none absolute right-0 bottom-0 h-full w-full bg-[radial-gradient(ellipse_at_70%_75%,rgba(90,122,205,0.15),transparent_60%)]" />
 
-        <div className="rounded-[--radius] border border-[--line] bg-white p-6 shadow-sm">
-          <form className="grid gap-4" onSubmit={handleSubmit(onSubmit)}>
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-slate-700">Name</label>
-              <Input placeholder="Your name" {...register("name")} />
-              {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name.message}</p>}
+      <div className="mx-auto max-w-[60vw] relative z-1 px-4 sm:px-6 lg:px-8">
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-16">
+          
+          {/* Left: Premium context & trust */}
+          <div className="text-[#fffcf2] flex flex-col items-start justify-center lg:col-span-6">
+            {/* Pill kicker */}
+            <div className="inline-flex items-center gap-1.5 rounded-none bg-[#5A7ACD]/15 px-3 py-1 text-xs font-semibold text-[#8caef4]">
+              <Star className="h-3.5 w-3.5 fill-current text-[#8caef4]" />
+              <span>Get a Free Quote</span>
             </div>
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-slate-700">Email</label>
-              <Input type="email" placeholder="you@example.com" {...register("email")} />
-              {errors.email && <p className="mt-1 text-sm text-red-600">{errors.email.message}</p>}
+
+            <h2 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[46px] lg:leading-[1.1] leading-tight">
+              Tell us about <br className="hidden sm:block" /> your project
+            </h2>
+
+            <p className="mt-4 text-base text-white/70 leading-relaxed max-w-xl">
+              Ready to transform your home or business? Fill out our quick form, and we'll follow up with a clear, detailed estimate and next steps.
+            </p>
+
+            {/* Trust bullets */}
+            <div className="mt-8 flex flex-col gap-3.5">
+              {[
+                "Free, zero-obligation estimates",
+                "Premium interior & exterior painting",
+                "Fast local response across Central Florida",
+              ].map((text) => (
+                <div key={text} className="flex items-center gap-3 text-[15px] text-white/90">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-none bg-emerald-500/20 text-emerald-400">
+                    <Check className="h-3 w-3" strokeWidth={3.5} />
+                  </span>
+                  <span className="font-medium">{text}</span>
+                </div>
+              ))}
             </div>
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-slate-700">Phone (optional)</label>
-              <Input placeholder="(###) ###-####" {...register("phone")} />
+
+            {/* Polished contact cards */}
+            <div className="mt-10 grid gap-3 w-full grid-cols-1 max-w-xl">
+              <a
+                href="tel:+14075550123"
+                className="group flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 rounded-none bg-white/5 p-4 transition-all duration-300 hover:bg-white/10 hover:shadow-lg hover:shadow-black/10"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[#5A7ACD]/20 text-[#8caef4] transition-colors duration-300 group-hover:bg-[#5A7ACD]/40 group-hover:text-white">
+                  <Phone className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">Call Us Directly</p>
+                  <p className="text-[15px] font-semibold text-white transition-colors duration-300 group-hover:text-[#8caef4]">(407) 555-0123</p>
+                </div>
+              </a>
+
+              <a
+                href="mailto:quotes@ajmultiservices.com"
+                className="group flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 rounded-none bg-white/5 p-4 transition-all duration-300 hover:bg-white/10 hover:shadow-lg hover:shadow-black/10"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-[#5A7ACD]/20 text-[#8caef4] transition-colors duration-300 group-hover:bg-[#5A7ACD]/40 group-hover:text-white">
+                  <Mail className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/40">Email Our Team</p>
+                  <p className="text-[15px] font-semibold text-white transition-colors duration-300 group-hover:text-[#8caef4]">quotes@ajmultiservices.com</p>
+                </div>
+              </a>
+
+              <div
+                className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 rounded-none bg-white/3 p-4 cursor-default"
+              >
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-none bg-white/5 text-white/50">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-white/30">Service Area</p>
+                  <p className="text-[15px] font-semibold text-white/60">Orlando, FL & Surrounding</p>
+                </div>
+              </div>
             </div>
-            <div>
-              <label className="mb-1 block text-sm font-semibold text-slate-700">Project details</label>
-              <Textarea placeholder="Interior/exterior, surfaces, repairs needed, timeframe…" {...register("message")} />
-              {errors.message && <p className="mt-1 text-sm text-red-600">{errors.message.message}</p>}
-            </div>
-            <Button type="submit" variant="accent" disabled={isSubmitting}>Send request</Button>
-            <p className="text-xs text-slate-500">By submitting, you agree to be contacted about your project.</p>
-          </form>
+          </div>
+
+          {/* Right: Premium glassmorphism Form */}
+          <div className="lg:col-span-6">
+            <motion.div
+              initial={{ opacity: 0, y: 32 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+              className="relative overflow-hidden rounded-none bg-[#2a3c68]/50 p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.48)] backdrop-blur-md"
+            >
+              {/* Decorative faint background glow */}
+              <div className="pointer-events-none absolute -right-16 -top-16 h-36 w-36 rounded-full bg-[#5A7ACD]/15 blur-2xl" />
+
+              <form className="grid gap-5 relative z-1" onSubmit={handleSubmit(onSubmit)}>
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold text-slate-200">Name</label>
+                  <Input 
+                    placeholder="Your name" 
+                    {...register("name")} 
+                    className="h-12 border-0 rounded-none bg-slate-950/40 text-white placeholder:text-white/25 transition-all duration-300 focus:bg-slate-950/60 focus:ring-1 focus:ring-[#5A7ACD]/30"
+                  />
+                  {errors.name && <p className="mt-1.5 text-xs font-medium text-red-400">{errors.name.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold text-slate-200">Email</label>
+                  <Input 
+                    type="email" 
+                    placeholder="you@example.com" 
+                    {...register("email")} 
+                    className="h-12 border-0 rounded-none bg-slate-950/40 text-white placeholder:text-white/25 transition-all duration-300 focus:bg-slate-950/60 focus:ring-1 focus:ring-[#5A7ACD]/30"
+                  />
+                  {errors.email && <p className="mt-1.5 text-xs font-medium text-red-400">{errors.email.message}</p>}
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold text-slate-200">Phone (optional)</label>
+                  <Input 
+                    placeholder="(407) 555-0123" 
+                    {...register("phone")} 
+                    className="h-12 border-0 rounded-none bg-slate-950/40 text-white placeholder:text-white/25 transition-all duration-300 focus:bg-slate-950/60 focus:ring-1 focus:ring-[#5A7ACD]/30"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-sm font-semibold text-slate-200">Project details</label>
+                  <Textarea 
+                    placeholder="Interior or exterior, surfaces, repairs needed, timeline..." 
+                    {...register("message")} 
+                    className="min-h-[120px] border-0 rounded-none bg-slate-950/40 text-white placeholder:text-white/25 transition-all duration-300 focus:bg-slate-950/60 focus:ring-1 focus:ring-[#5A7ACD]/30"
+                  />
+                  {errors.message && <p className="mt-1.5 text-xs font-medium text-red-400">{errors.message.message}</p>}
+                </div>
+                
+                <Button 
+                  type="submit" 
+                  variant="accent" 
+                  disabled={isSubmitting}
+                  className="mt-2 w-full h-12 rounded-none bg-linear-to-r from-[#5A7ACD] to-[#4c6bbd] hover:from-[#6b8be0] hover:to-[#5A7ACD] text-white font-bold transition-all duration-300 shadow-md shadow-[#5A7ACD]/10 hover:shadow-lg hover:shadow-[#5A7ACD]/25 active:translate-y-0.5 border-0 hover:cursor-pointer"
+                >
+                  {isSubmitting ? "Sending..." : "Send Request"}
+                </Button>
+                
+                <p className="text-center text-[11px] text-white/40 mt-1">
+                  By submitting, you agree to be contacted about your project.
+                </p>
+              </form>
+            </motion.div>
+          </div>
         </div>
       </div>
     </section>
