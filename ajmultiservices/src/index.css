@@ -1,84 +1,89 @@
-@layer theme, base, components, utilities;
-
 @import "tailwindcss";
+
+/* Montserrat (brand font), self-hosted: one variable file covers every weight. */
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("./assets/fonts/montserrat-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Brand kit colors: Deep Gray, AJ Blue, Yellow, White (+ two tints for light sections). */
 @theme {
-  --brand: #1d4ed8;
-  --brand-600: #2563eb;
-  --accent: #ef4444;
-  --ink: #0f172a;
-  --muted: #64748b;
-  --line: #e2e8f0;
-  --radius: 0.75rem;
-}
-
-@import "tailwindcss/preflight.css" layer(base);
-@import "tailwindcss/utilities.css" layer(utilities);
-
-.container-edge { @apply mx-auto max-w-400 px-4 sm:px-6 lg:px-8; }
-.container-edge-freewidth { @apply mx-auto px-4 sm:px-6 lg:px-8; }
-
-.section { @apply py-14; }
-.kicker { @apply text-sm font-semibold tracking-wide text-[--brand]; }
-.h2 { @apply text-3xl font-bold text-[--ink]; }
-.p { @apply text-[15px] leading-7 text-slate-600; }
-
-.hero {
-  background-image: url("https://images.unsplash.com/photo-1613575831056-0acd5da8f085?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  position: relative;
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.55);
-}
-
-.hero-inner {
-  position: relative;
-  z-index: 1;
-}
-
-.services {
-  max-height: 101vh;
-  background-image: url("https://images.unsplash.com/photo-1613575831056-0acd5da8f085?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  position: relative;
-}
-
-.services::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(155, 165, 189, 0.55);
-}
-
-.border {
-  border-color: var(--line);
-}
-
-:root {
-  --line: #e5e7eb; /* instead of e2e8f0 */
+  --font-sans: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --color-ink: #15181e;
+  --color-ink-2: #1e232b;
+  --color-blue: #0c428d;
+  --color-blue-dark: #09346f;
+  --color-sun: #ffc72c;
+  --color-sun-dark: #f0b400;
+  --color-mist: #f4f6f9;
+  --color-line: #dde1e8;
+  --color-body: #4a5160;
+  --color-soft: #c9ced8;
 }
 
 html {
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont,
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  @apply bg-white font-sans text-ink antialiased;
 }
 
 h1, h2, h3 {
-  letter-spacing: -0.015em;
+  text-wrap: balance;
 }
 
-h1 {
-  letter-spacing: -0.02em;
+:focus-visible {
+  outline: 3px solid var(--color-sun);
+  outline-offset: 2px;
 }
 
-a {
-  transition: color 150ms ease;
+/* Short yellow rule before a spaced-out label, echoing the lines beside "SERVICES" in the logo. */
+.eyebrow {
+  @apply flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.28em];
+}
+.eyebrow::before {
+  content: "";
+  @apply h-0.5 w-7 shrink-0 bg-sun;
+}
+
+.btn-sun {
+  @apply inline-flex items-center justify-center gap-2 bg-sun px-6 py-3.5 text-sm font-extrabold text-ink transition-colors hover:bg-sun-dark;
+}
+.btn-ghost {
+  @apply inline-flex items-center justify-center gap-2 border-2 border-white/70 px-6 py-3 text-sm font-bold text-white transition-colors hover:border-white hover:bg-white/10;
+}
+
+/* AJ pattern texture for blue bands. */
+.pattern-blue {
+  background-color: var(--color-blue);
+  background-image: url("/brand/pattern-blue.svg");
+  background-size: 210px 210px;
+}
+
+/* The one motion moment: a roller-pass underline that draws in under the key words of the headline. */
+.swipe {
+  background-image: linear-gradient(var(--color-blue), var(--color-blue));
+  background-repeat: no-repeat;
+  background-position: 0 88%;
+  background-size: 100% 0.28em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swipe {
+    animation: swipe 0.9s 0.25s cubic-bezier(0.6, 0, 0.2, 1) both;
+  }
+  @keyframes swipe {
+    from { background-size: 0% 0.28em; }
+    to { background-size: 100% 0.28em; }
+  }
+}
+
+dialog::backdrop {
+  background: rgb(21 24 30 / 0.88);
 }
