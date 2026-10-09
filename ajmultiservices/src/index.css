@@ -62,9 +62,10 @@ h1, h2, h3 {
 
 /* AJ pattern texture for blue bands. */
 .pattern-blue {
+  /* A blue wash over the tile keeps the marks a quiet texture behind text. */
   background-color: var(--color-blue);
-  background-image: url("/brand/pattern-blue.svg");
-  background-size: 210px 210px;
+  background-image: linear-gradient(rgb(12 66 141 / 0.6), rgb(12 66 141 / 0.6)), url("/brand/pattern-blue.svg");
+  background-size: auto, 180px 180px;
 }
 
 /* The one motion moment: a roller-pass underline that draws in under the key words of the headline. */

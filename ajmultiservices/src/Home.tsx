@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRight, Building2, Check, House, Mail, MapPin, Menu, Phone, PaintRoller, X } from "lucide-react";
 import { contact, process, serviceTowns, services, trustPoints } from "@/site";
 import Gallery from "@/Gallery";
@@ -69,12 +69,12 @@ function Hero() {
         fetchPriority="high"
         className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center]"
       />
-      <div className="absolute inset-0 -z-10 bg-ink/80 lg:bg-transparent lg:bg-linear-to-r lg:from-ink lg:from-25% lg:via-ink/85 lg:to-ink/10" />
+      <div className="absolute inset-0 -z-10 bg-ink/80 lg:bg-transparent lg:bg-linear-to-r lg:from-ink lg:from-30% lg:via-ink/75 lg:to-ink/20" />
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
         <div className="max-w-2xl">
           <p className="eyebrow text-sun">Orlando &amp; Central Florida</p>
           <h1 className="mt-5 text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Interior and exterior painting, <span className="swipe">done right</span> the first time.
+            Interior and exterior painting, <span className="swipe whitespace-nowrap">done right</span> the first time.
           </h1>
           <p className="mt-6 max-w-xl text-base leading-7 text-soft sm:text-lg">
             Careful prep, clean lines and a crew that respects your home. Get a free written quote for your next project.
@@ -115,7 +115,7 @@ function Services() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="eyebrow text-blue">What we paint</p>
         <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">Services</h2>
-        <div className="mt-10 grid gap-5 md:grid-cols-3 lg:gap-6">
+        <div className="mt-10 grid gap-5 lg:grid-cols-3 lg:gap-6">
           {services.map((s) => {
             const Icon = serviceIcons[s.key];
             return (
@@ -262,8 +262,20 @@ function Footer() {
 }
 
 function MobileActionBar() {
+  // Slides away while the quote section is on screen, so it never covers the form it points to.
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    const quote = document.getElementById("quote");
+    if (!quote) return;
+    const io = new IntersectionObserver(([entry]) => setHidden(entry.isIntersecting), { threshold: 0.15 });
+    io.observe(quote);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.18)] lg:hidden">
+    <div
+      className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.18)] transition-transform duration-300 motion-reduce:transition-none lg:hidden ${hidden ? "translate-y-full" : ""}`}
+      inert={hidden}
+    >
       <a href={contact.phoneHref} className="flex items-center justify-center gap-2 bg-blue py-4 text-sm font-extrabold text-white">
         <Phone className="h-4 w-4" /> Call
       </a>
