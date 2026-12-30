@@ -1,189 +1,144 @@
-import { useEffect, useState } from "react";
-import { ArrowRight, Building2, Check, House, Mail, MapPin, Menu, Phone, PaintRoller, X } from "lucide-react";
-import { contact, process, serviceTowns, services, trustPoints } from "@/site";
-import Gallery from "@/Gallery";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Mail, Phone, X } from "lucide-react";
+import { contact, process, serviceTowns, smallJobs, trustPoints } from "@/site";
+import Services from "@/Services";
+import Stories from "@/Stories";
 import Reviews from "@/Reviews";
 import QuoteForm from "@/QuoteForm";
+import { Img } from "@/Img";
+import "@/home.css";
 
+// Same order as the sections on the page.
 const navLinks = [
+  { href: "#area", label: "Service area" },
   { href: "#services", label: "Services" },
-  { href: "#work", label: "Our work" },
-  { href: "#process", label: "Process" },
+  { href: "#small", label: "Small jobs" },
+  { href: "#process", label: "How we work" },
+  { href: "#projects", label: "Projects" },
   { href: "#quote", label: "Contact" },
 ];
 
 function Header() {
-  const [open, setOpen] = useState(false);
+  const menuRef = useRef<HTMLDialogElement>(null);
+  const close = () => menuRef.current?.close();
   return (
-    <header className="sticky top-0 z-40 bg-ink text-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-4 sm:px-6 lg:h-20 lg:px-8">
-        <a href="#top" className="shrink-0" aria-label="AJ Painting Services, back to top">
-          <img src="/brand/logo-horizontal-white.svg" alt="AJ Painting Services" width="2016" height="333" className="h-7 w-auto lg:h-9" />
-        </a>
-        <nav className="hidden items-center gap-8 text-sm font-semibold text-soft lg:flex" aria-label="Main">
-          {navLinks.map((l) => (
-            <a key={l.href} href={l.href} className="transition-colors hover:text-white">{l.label}</a>
+    <>
+      <header className="hdr">
+        <div className="wrap">
+          <a href="#top" aria-label="AJ Painting Services, back to top">
+            <img src="/brand/logo-horizontal-white.svg" alt="AJ Painting Services" width="2016" height="333" style={{ height: 34, width: "auto" }} />
+          </a>
+          <nav className="nav" aria-label="Main">
+            {navLinks.map((l) => (
+              <a key={l.href} href={l.href}>{l.label}</a>
+            ))}
+          </nav>
+          <div className="hact">
+            <a className="btn sun hq-btn" href="#quote">Free quote</a>
+            <button type="button" className="menu-btn" aria-label="Open menu" aria-haspopup="dialog" aria-controls="menu" onClick={() => menuRef.current?.showModal()}>
+              <span /><span /><span />
+            </button>
+          </div>
+        </div>
+      </header>
+      <dialog
+        ref={menuRef}
+        className="msheet"
+        id="menu"
+        aria-label="Menu"
+        onClick={(e) => {
+          if (e.target === e.currentTarget || (e.target as HTMLElement).closest("a")) close();
+        }}
+      >
+        <div className="mtop">
+          <img src="/brand/logo-horizontal-white.svg" alt="AJ Painting Services" width="2016" height="333" />
+          <button type="button" className="mx" aria-label="Close menu" onClick={close}><X className="h-5 w-5" /></button>
+        </div>
+        <nav aria-label="Sections">
+          {navLinks.map((l, i) => (
+            <a key={l.href} href={l.href}><span>{String(i + 1).padStart(2, "0")}</span>{l.label}</a>
           ))}
         </nav>
-        <div className="hidden items-center gap-6 lg:flex">
-          <a href={contact.phoneHref} className="text-sm font-bold whitespace-nowrap hover:text-sun">{contact.phone}</a>
-          <a href="#quote" className="btn-sun">Free quote</a>
+        <div className="mfoot">
+          <a className="btn sun" href="#quote">Get a free quote <ArrowRight className="h-4 w-4" /></a>
+          <a className="btn ghost" href={contact.phoneHref}>Call {contact.phone}</a>
         </div>
-        <button
-          type="button"
-          className="-mr-2 p-2 lg:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X className="h-7 w-7" /> : <Menu className="h-7 w-7" />}
-        </button>
-      </div>
-      {open && (
-        <nav id="mobile-menu" className="border-t border-white/10 bg-ink lg:hidden" aria-label="Mobile">
-          <div className="grid px-4 py-2">
-            {navLinks.map((l) => (
-              <a key={l.href} href={l.href} onClick={() => setOpen(false)} className="border-b border-white/10 py-3.5 font-semibold">
-                {l.label}
-              </a>
-            ))}
-            <a href={contact.phoneHref} className="py-3.5 font-bold text-sun">Call {contact.phone}</a>
-          </div>
-        </nav>
-      )}
-    </header>
+      </dialog>
+    </>
   );
 }
 
 function Hero() {
   return (
-    <section className="relative isolate overflow-hidden bg-ink text-white">
+    <section className="hero" id="hero">
       <img
-        src="/img/hero-1100.webp"
-        srcSet="/img/hero-640.webp 640w, /img/hero-1100.webp 1100w, /img/hero-1600.webp 1600w"
+        className="bg"
+        src="/img/garage-doors-960.webp"
+        srcSet="/img/garage-doors-960.webp 960w, /img/garage-doors-1600.webp 1600w"
         sizes="100vw"
         alt=""
         width="1600"
-        height="1143"
+        height="1200"
         fetchPriority="high"
-        className="absolute inset-0 -z-10 h-full w-full object-cover object-[70%_center]"
       />
-      <div className="absolute inset-0 -z-10 bg-ink/80 lg:bg-transparent lg:bg-linear-to-r lg:from-ink lg:from-30% lg:via-ink/75 lg:to-ink/20" />
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
-        <div className="max-w-2xl">
-          <p className="eyebrow text-sun">Orlando &amp; Central Florida</p>
-          <h1 className="mt-5 text-4xl leading-[1.08] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Interior and exterior painting, <span className="swipe whitespace-nowrap">done right</span> the first time.
+      <div className="wrap">
+        <div>
+          <p className="eb" style={{ color: "var(--sun)" }}>Orlando &amp; Central Florida</p>
+          <h1 style={{ marginTop: 18 }}>
+            Interior and exterior painting, <span className="hl">done right</span> the first time.
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-soft sm:text-lg">
-            Careful prep, clean lines and a crew that respects your home. Get a free written quote for your next project.
-          </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="#quote" className="btn-sun">Get a free quote <ArrowRight className="h-4 w-4" /></a>
-            <a href={contact.phoneHref} className="btn-ghost"><Phone className="h-4 w-4" /> Call {contact.phone}</a>
+          <p>Careful prep, clean lines and a crew that respects your home. Get a free written quote for your next project.</p>
+          <div className="cta">
+            <a className="btn sun" href="#quote">Get a free quote <ArrowRight className="h-4 w-4" /></a>
+            <a className="btn ghost" href={contact.phoneHref}><Phone className="h-4 w-4" /> Call {contact.phone}</a>
+          </div>
+          <div className="stats">
+            <div><b>Homes</b><span>Kitchens, doors, exteriors</span></div>
+            <div><b>Businesses</b><span>Retail, offices, roofs</span></div>
+            <div><b>Any size</b><span>One door to a full building</span></div>
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
-
-function TrustRow() {
-  return (
-    <section className="pattern-blue text-white" aria-label="Why homeowners choose AJ">
-      <ul className="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
-        {trustPoints.map((t, i) => (
-          <li
-            key={t}
-            className={`flex items-center gap-3 px-4 py-5 text-sm font-semibold sm:px-6 lg:px-8 lg:py-6 ${i % 2 === 0 ? "border-r border-white/15" : ""} ${i < 2 ? "border-b border-white/15 lg:border-b-0" : ""} lg:border-r lg:last:border-r-0`}
-          >
-            <span className="h-2 w-2 shrink-0 bg-sun" aria-hidden="true" />
-            {t}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-const serviceIcons = { interior: House, exterior: PaintRoller, commercial: Building2 };
-
-function Services() {
-  return (
-    <section id="services" className="bg-mist py-16 lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <p className="eyebrow text-blue">What we paint</p>
-        <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">Services</h2>
-        <div className="mt-10 grid gap-5 lg:grid-cols-3 lg:gap-6">
-          {services.map((s) => {
-            const Icon = serviceIcons[s.key];
-            return (
-              <article key={s.key} className="flex flex-col border-t-4 border-blue bg-white p-6 lg:p-8">
-                <span className="flex h-12 w-12 items-center justify-center bg-blue/10 text-blue">
-                  <Icon className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <h3 className="mt-5 text-xl font-extrabold">{s.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-body">{s.blurb}</p>
-                <ul className="mt-5 grid gap-2.5 text-sm text-body">
-                  {s.items.map((it) => (
-                    <li key={it} className="flex gap-2.5">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-blue" aria-hidden="true" />
-                      {it}
-                    </li>
-                  ))}
-                </ul>
-                <a href="#quote" className="mt-auto inline-flex items-center gap-1.5 pt-6 text-sm font-bold text-blue hover:underline">
-                  Get a quote <ArrowRight className="h-4 w-4" />
-                </a>
-              </article>
-            );
-          })}
+        <div className="mosaic">
+          <Img className="a" photo={{ src: "kitchen-finished", alt: "Finished kitchen with repainted gray cabinets" }} sizes="(min-width: 860px) 45vw, 80vw" priority />
+          <Img className="b" photo={{ src: "door-finished", alt: "Front door painted deep green" }} sizes="(min-width: 860px) 20vw, 38vw" />
+          <span className="chip">Real AJ projects</span>
         </div>
       </div>
     </section>
   );
 }
 
-function Process() {
-  return (
-    <section id="process" className="bg-ink py-16 text-white lg:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-16">
-          <div>
-            <p className="eyebrow text-sun">How we work</p>
-            <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">A simple process, done carefully</h2>
-            <p className="mt-5 leading-7 text-soft">
-              AJ Painting Services is a locally owned Central Florida company run by {contact.owner}. We focus on the
-              basics that make paint last: proper prep, good materials, and a clean site at the end of every day.
-            </p>
-            <a href="#quote" className="btn-sun mt-8">Start with a free estimate</a>
-          </div>
-          <ol className="grid gap-px bg-white/10 sm:grid-cols-2">
-            {process.map((step, i) => (
-              <li key={step.title} className="bg-ink p-6 lg:p-8">
-                <span className="text-4xl font-extrabold text-sun" aria-hidden="true">{i + 1}</span>
-                <h3 className="mt-3 text-lg font-bold">{step.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-soft">{step.text}</p>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </div>
-    </section>
-  );
-}
+const trustIcons: Record<(typeof trustPoints)[number]["icon"], React.ReactNode> = {
+  estimate: <><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></>,
+  home: <><path d="M3 11l9-7 9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></>,
+  roller: <><rect x="4" y="3" width="13" height="6" /><path d="M17 6h3v5h-8v3" /><rect x="10" y="14" width="4" height="7" /></>,
+  pin: <><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" /></>,
+};
 
-function ServiceArea() {
+const Pin = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
+    <path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.5" />
+  </svg>
+);
+
+function TrustAndArea() {
   return (
-    <section className="border-y border-line bg-white py-12">
-      <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 sm:px-6 lg:flex-row lg:items-center lg:gap-12 lg:px-8">
-        <h2 className="flex shrink-0 items-center gap-2 text-lg font-extrabold">
-          <MapPin className="h-5 w-5 text-blue" aria-hidden="true" /> Serving Central Florida
-        </h2>
-        <ul className="flex flex-wrap gap-2">
-          {serviceTowns.map((t) => (
-            <li key={t} className="border border-line px-3 py-1.5 text-sm font-medium text-body">{t}</li>
+    <section className="area trust" id="area" aria-label="Why choose AJ and where we work">
+      <div className="panel wide trustp">
+        <ul>
+          {trustPoints.map((t) => (
+            <li key={t.title}>
+              <span className="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">{trustIcons[t.icon]}</svg></span>
+              <span><b>{t.title}</b><em>{t.text}</em></span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="wrap towns-wrap" style={{ paddingBottom: "clamp(40px,5vw,72px)" }}>
+        <h2 className="eb" style={{ color: "var(--sun)", fontSize: 13, fontWeight: 700 }}>Serving Orlando and Central Florida</h2>
+        <ul className="towns">
+          {serviceTowns.map((t, i) => (
+            <li key={t} className={i === 0 ? "hq" : undefined}><Pin />{t}{i === 0 && <small>Home base</small>}</li>
           ))}
         </ul>
       </div>
@@ -191,31 +146,84 @@ function ServiceArea() {
   );
 }
 
+function SmallJobs() {
+  return (
+    <section className="small band" id="small">
+      <div className="wrap grid">
+        <div>
+          <p className="eb">Small jobs welcome</p>
+          <h2>One door or a whole building</h2>
+          <p>No job is too small. We repaint single doors, trim, touch-ups and accent walls with the same prep and care as a full repaint.</p>
+          <ul>{smallJobs.tags.map((t) => <li key={t}>{t}</li>)}</ul>
+          <a className="btn sun" href="#quote" style={{ marginTop: 24 }}>Ask about a small job</a>
+          <img className="seal" src="/brand/badge-outline-deepgray.svg" alt="" width="108" height="108" loading="lazy" />
+        </div>
+        {smallJobs.photos.map((p) => <Img key={p.src} photo={p} sizes="(min-width: 860px) 28vw, 50vw" />)}
+        <Img className="xl" photo={smallJobs.widePhoto} sizes="20vw" />
+      </div>
+    </section>
+  );
+}
+
+function HowWeWork() {
+  const listRef = useRef<HTMLOListElement>(null);
+  const [step, setStep] = useState(0);
+  const onScroll = () => {
+    const el = listRef.current;
+    const li = el?.children[0] as HTMLElement | undefined;
+    if (!el || !li) return;
+    setStep(Math.min(process.length - 1, Math.round(el.scrollLeft / (li.offsetWidth + 12))));
+  };
+  return (
+    <section className="proc band" id="process">
+      <img className="wm" src="/brand/mark-white.svg" alt="" loading="lazy" />
+      <div className="wrap grid">
+        <div>
+          <p className="eb" style={{ color: "var(--sun)" }}>How we work</p>
+          <h2>A simple process, done carefully</h2>
+          <p>
+            AJ Painting Services is a locally owned Central Florida company run by {contact.owner}. We focus on the basics that make paint last:
+            proper prep, good materials, and a clean site at the end of every day.
+          </p>
+          <figure className="crew" style={{ marginInline: 0, marginBottom: 0 }}>
+            <Img photo={{ src: "crew-ladder", alt: "AJ painter on a ladder painting a store ceiling" }} sizes="(min-width: 860px) 38vw, 100vw" />
+            <span>On the job</span>
+          </figure>
+        </div>
+        <div className="plwrap">
+          <ol className="pl" ref={listRef} onScroll={onScroll}>
+            {process.map((s, i) => (
+              <li key={s.title}>
+                <Img photo={{ src: s.photo, alt: "" }} sizes="(min-width: 860px) 28vw, 84vw" />
+                <span className="n" aria-hidden="true">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="plbar" aria-hidden="true">
+            <span>Step {step + 1} of {process.length}</span>
+            <i><b style={{ width: `${((step + 1) / process.length) * 100}%` }} /></i>
+            <em>Swipe →</em>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function Quote() {
   return (
-    <section id="quote" className="bg-mist py-16 lg:py-24">
-      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[5fr_7fr] lg:gap-16 lg:px-8">
+    <section className="quote band" id="quote">
+      <img src="/img/storefront-night-960.webp" srcSet="/img/storefront-night-960.webp 960w, /img/storefront-night-1600.webp 1600w" sizes="100vw" alt="" loading="lazy" />
+      <div className="wrap grid">
         <div>
-          <p className="eyebrow text-blue">Free quote</p>
-          <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">Tell us about your project</h2>
-          <p className="mt-5 leading-7 text-body">
-            Send a few details and we'll get back to you to set up a free estimate. Prefer to talk? Call or email us directly.
-          </p>
-          <div className="mt-8 grid gap-3">
-            <a href={contact.phoneHref} className="group flex items-center gap-4 bg-white p-4 transition-colors hover:bg-white/70">
-              <span className="flex h-11 w-11 items-center justify-center bg-blue text-white"><Phone className="h-5 w-5" /></span>
-              <span>
-                <span className="block text-xs font-semibold tracking-wider text-body uppercase">Call or text</span>
-                <span className="font-bold group-hover:text-blue">{contact.phone}</span>
-              </span>
-            </a>
-            <a href={`mailto:${contact.email}`} className="group flex items-center gap-4 bg-white p-4 transition-colors hover:bg-white/70">
-              <span className="flex h-11 w-11 items-center justify-center bg-blue text-white"><Mail className="h-5 w-5" /></span>
-              <span className="min-w-0">
-                <span className="block text-xs font-semibold tracking-wider text-body uppercase">Email</span>
-                <span className="block font-bold break-all group-hover:text-blue">{contact.email}</span>
-              </span>
-            </a>
+          <p className="eb" style={{ color: "var(--sun)" }}>Free quote</p>
+          <h2>Tell us about your project</h2>
+          <p>Send a few details and we'll get back to you to set up a free estimate. Prefer to talk? Call or email us directly.</p>
+          <div className="qcontact">
+            <a href={contact.phoneHref}><span className="qi"><Phone className="h-5 w-5" /></span><span><small>Call or text</small><b>{contact.phone}</b></span></a>
+            <a href={`mailto:${contact.email}`}><span className="qi"><Mail className="h-5 w-5" /></span><span><small>Email</small><b className="break-all">{contact.email}</b></span></a>
           </div>
         </div>
         <QuoteForm />
@@ -226,20 +234,20 @@ function Quote() {
 
 function Footer() {
   return (
-    <footer className="bg-ink pb-24 text-soft lg:pb-0">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
-        <div className="flex items-start gap-5">
+    <footer className="bg-ink text-soft">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1.2fr_1fr] lg:px-8">
+        <div className="flex items-start gap-5 md:col-span-2 lg:col-span-1">
           <img src="/brand/badge-white.svg" alt="" width="120" height="120" loading="lazy" className="h-24 w-24 shrink-0" />
           <div>
-            <p className="font-extrabold text-white">{contact.business}</p>
-            <p className="mt-2 text-sm leading-6">Interior, exterior and commercial painting across {contact.area.replace("Orlando, FL & ", "Orlando and ")}.</p>
+            <img src="/brand/logo-horizontal-white.svg" alt={contact.business} width="2016" height="333" loading="lazy" className="h-8 w-auto" />
+            <p className="mt-3 text-sm leading-6">Interior, exterior and commercial painting across {contact.area.replace("Orlando, FL & ", "Orlando and ")}.</p>
           </div>
         </div>
         <div>
           <p className="text-xs font-semibold tracking-[0.2em] text-white uppercase">Contact</p>
           <ul className="mt-4 grid gap-2 text-sm">
             <li><a href={contact.phoneHref} className="hover:text-white">{contact.phone}</a></li>
-            <li><a href={`mailto:${contact.email}`} className="break-all hover:text-white">{contact.email}</a></li>
+            <li><a href={`mailto:${contact.email}`} className="hover:text-white">{contact.email}</a></li>
             <li>{contact.area}</li>
           </ul>
         </div>
@@ -261,44 +269,48 @@ function Footer() {
   );
 }
 
+// Phones only: slides up once the hero is out of view, and steps aside while the quote form is on screen.
 function MobileActionBar() {
-  // Slides away while the quote section is on screen, so it never covers the form it points to.
-  const [hidden, setHidden] = useState(false);
+  const [show, setShow] = useState(false);
   useEffect(() => {
+    const hero = document.getElementById("hero");
     const quote = document.getElementById("quote");
-    if (!quote) return;
-    const io = new IntersectionObserver(([entry]) => setHidden(entry.isIntersecting), { threshold: 0.15 });
+    if (!hero || !quote) return;
+    const vis = { hero: true, quote: false };
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => (vis[e.target.id as "hero" | "quote"] = e.isIntersecting));
+        setShow(!vis.hero && !vis.quote);
+      },
+      { rootMargin: "0px 0px -35% 0px" },
+    );
+    io.observe(hero);
     io.observe(quote);
     return () => io.disconnect();
   }, []);
   return (
-    <div
-      className={`fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(0_0_0/0.18)] transition-transform duration-300 motion-reduce:transition-none lg:hidden ${hidden ? "translate-y-full" : ""}`}
-      inert={hidden}
-    >
-      <a href={contact.phoneHref} className="flex items-center justify-center gap-2 bg-blue py-4 text-sm font-extrabold text-white">
-        <Phone className="h-4 w-4" /> Call
-      </a>
-      <a href="#quote" className="flex items-center justify-center bg-sun py-4 text-sm font-extrabold text-ink">Free quote</a>
+    <div className={`mbar${show ? " show" : ""}`} inert={!show} aria-label="Quick contact">
+      <a className="btn ghost" href={contact.phoneHref}><Phone className="h-4 w-4" /> Call</a>
+      <a className="btn sun" href="#quote">Free quote <ArrowRight className="h-4 w-4" /></a>
     </div>
   );
 }
 
 export default function Home() {
   return (
-    <div id="top">
+    <div id="top" className="home">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-sun focus:px-4 focus:py-2 focus:font-bold">
         Skip to content
       </a>
       <Header />
       <main id="main">
         <Hero />
-        <TrustRow />
+        <TrustAndArea />
         <Services />
-        <Gallery />
-        <Process />
+        <SmallJobs />
+        <HowWeWork />
+        <Stories />
         <Reviews />
-        <ServiceArea />
         <Quote />
       </main>
       <Footer />

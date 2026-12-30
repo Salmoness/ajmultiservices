@@ -24,11 +24,13 @@ Then restart the backend with `NODE_ENV=production` (it serves `dist/`).
 - `scripts/prerender.mjs`: turns the home page into static HTML after the build.
 
 ## Swapping in AJ's own photos
-1. Put the original photos in `photos-original/` (for example `work-1.jpg`).
-2. Run `npm run images`. It writes the sizes the site needs to `public/work` and `public/img`.
-3. Update the `projects` list in `src/site.ts` with the file names and titles.
+The home page uses AJ's real job photos, listed in `src/site.ts` (services, small jobs, process, project stories) by file name.
+1. Put the original photo in `photos-original/`, named for what it shows (for example `kitchen-finished.jpg`).
+2. Run `npm run images`. It writes `public/img/<name>-480.webp`, `-960.webp` and `public/work/<name>.webp` (enlarged view).
+3. Use the name in `src/site.ts`, with a plain description as the alt text (never a photo number).
 
-The hero photo is `public/img/hero-640.webp`, `hero-1100.webp` and `hero-1600.webp`.
+The hero background is `garage-doors` (also a `-1600.webp` version) and the quote background is `storefront-night`,
+which has the store signs blurred.
 
 ## Backend settings (`backend/.env`)
 See `backend/.env.example`. `ADMIN_PASSWORD` is required for `/admin`. Quote emails need `GMAIL_USER` and a

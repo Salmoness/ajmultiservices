@@ -23,49 +23,128 @@ export const serviceTowns = [
 ];
 
 export const trustPoints = [
-  "Free written estimates",
-  "Interior, exterior & commercial",
-  "Clean, respectful crew",
-  "Locally owned in Central Florida",
-];
+  { title: "Free written estimates", text: "A clear price before any work starts.", icon: "estimate" },
+  { title: "Homes & businesses", text: "Interior, exterior and commercial work.", icon: "home" },
+  { title: "Prep done properly", text: "Covered, patched and primed first.", icon: "roller" },
+  { title: "Locally owned", text: "Based in Central Florida, run by Alejandro.", icon: "pin" },
+] as const;
+
+// Photos live in public/img (480 and 960 px) and public/work (1400 px, for the enlarged view).
+// To add or swap one, see "Swapping in AJ's own photos" in README.md.
+export type Photo = { src: string; alt: string };
 
 export type ServiceKey = "interior" | "exterior" | "commercial";
 
-export const services: { key: ServiceKey; title: string; blurb: string; items: string[] }[] = [
+export const services: { key: ServiceKey; short: string; title: string; blurb: string; group: string; photos: Photo[] }[] = [
   {
     key: "interior",
+    short: "Interior",
     title: "Interior painting",
-    blurb: "Rooms, ceilings and trim with sharp lines and no mess left behind.",
-    items: ["Walls & ceilings", "Trim, doors & baseboards", "Drywall patching & repairs", "Cabinets", "Color matching"],
+    blurb: "Rooms, ceilings, trim and cabinets with sharp lines and no mess left behind.",
+    group: "Residential indoor",
+    photos: [
+      { src: "kitchen-range", alt: "Repainted gray kitchen cabinets around a gas range" },
+      { src: "kitchen-fridge", alt: "Freshly painted kitchen cabinets beside the refrigerator" },
+      { src: "kitchen-sink", alt: "Painted corner cabinets above a kitchen sink" },
+      { src: "kitchen-finished", alt: "Finished kitchen with repainted gray cabinets" },
+    ],
   },
   {
     key: "exterior",
+    short: "Exterior",
     title: "Exterior painting",
     blurb: "Coatings made for Florida sun, rain and humidity.",
-    items: ["Stucco & siding", "Fascia, soffits & shutters", "Pressure washing & prep", "Decks & fences", "Weather-resistant finishes"],
+    group: "Residential outdoor",
+    photos: [
+      { src: "home-exterior", alt: "Freshly painted gray home exterior" },
+      { src: "garage-doors", alt: "Double garage doors painted brown" },
+      { src: "garage-progress", alt: "Garage door halfway through repainting" },
+      { src: "wood-eave", alt: "Stained wood eave under a roofline" },
+      { src: "lanai-wash", alt: "AJ crew pressure washing a lanai before painting" },
+    ],
   },
   {
     key: "commercial",
+    short: "Commercial",
     title: "Commercial painting",
-    blurb: "Offices, retail and warehouses, scheduled around your business.",
-    items: ["Offices & retail spaces", "After-hours & weekend work", "Durable, washable finishes", "Fast turnarounds"],
+    blurb: "Retail, offices and roofs, scheduled around your business.",
+    group: "Commercial",
+    photos: [
+      { src: "metal-roof", alt: "Green metal roof on a retail building" },
+      { src: "storefront-ceiling", alt: "AJ painter working on a storefront ceiling" },
+      { src: "roof-finished", alt: "Commercial metal roof after coating" },
+    ],
   },
 ];
 
+export const smallJobs = {
+  tags: ["Doors & frames", "Trim & baseboards", "Touch-ups", "Accent walls"],
+  photos: [
+    { src: "office-door-black", alt: "Office door painted black" },
+    { src: "office-door-gray", alt: "Office door painted gray" },
+  ] as Photo[],
+  // Third photo, shown only on wide screens where the photo row runs to the screen edge.
+  widePhoto: { src: "door-prep", alt: "Front door masked off and prepped before painting" } as Photo,
+};
+
 export const process = [
-  { title: "Free estimate", text: "We visit, measure and walk through the job with you, then send a clear written quote." },
-  { title: "Prep & protect", text: "Furniture and floors get covered. Surfaces get cleaned, patched, sanded and primed." },
-  { title: "Paint & finish", text: "Quality paint, applied evenly, with clean lines at every edge." },
-  { title: "Walk-through", text: "We check every room with you and fix anything you're not happy with before we leave." },
+  { title: "Free estimate", text: "We visit, measure and walk through the job with you, then send a clear written quote.", photo: "home-exterior" },
+  { title: "Prep & protect", text: "Furniture and floors get covered. Surfaces get cleaned, patched, sanded and primed.", photo: "kitchen-prep" },
+  { title: "Paint & finish", text: "Quality paint, applied evenly, with clean lines at every edge.", photo: "storefront-ceiling" },
+  { title: "Walk-through", text: "We check every room with you and fix anything you're not happy with before we leave.", photo: "kitchen-wide" },
 ];
 
-// Placeholder photos until AJ's own job photos are added. Swap the files in public/work and
-// public/img (480 and 960 px versions) and update the titles here.
-export type Project = { id: string; title: string; image: string };
-export const projects: Project[] = [
-  { id: "work-3", title: "Living room", image: "work-3" },
-  { id: "work-4", title: "Family room", image: "work-4" },
-  { id: "work-2", title: "Dining & hallway", image: "work-2" },
-  { id: "work-5", title: "Built-ins & trim", image: "work-5" },
-  { id: "work-1", title: "Accent wall", image: "work-1" },
+export type Story = {
+  id: string;
+  tab: string;
+  short: string;
+  kind: string;
+  thumb: string;
+  title: string;
+  text: string;
+  compare?: { before: Photo; after: Photo };
+  steps?: { photo: Photo; label: string }[];
+};
+
+export const stories: Story[] = [
+  {
+    id: "door",
+    tab: "Front door",
+    short: "Front door",
+    kind: "Residential exterior",
+    thumb: "door-finished",
+    title: "Front door refinish",
+    text: "Glass, hardware and stucco were fully masked so only the door got paint. The result is a deep green finish with crisp edges around the glass.",
+    compare: {
+      before: { src: "door-prep", alt: "Front door masked with paper and tape before painting" },
+      after: { src: "door-finished", alt: "Front door finished in deep green" },
+    },
+  },
+  {
+    id: "kitchen",
+    tab: "Kitchen cabinets",
+    short: "Kitchen",
+    kind: "Residential interior",
+    thumb: "kitchen-wide",
+    title: "Kitchen cabinet repaint",
+    text: "Floors, counters and appliances were sealed off before spraying. The dated wood cabinets now have a smooth, factory-style gray finish.",
+    steps: [
+      { photo: { src: "kitchen-prep", alt: "Kitchen taped and covered before spraying the cabinets" }, label: "Prep & protect" },
+      { photo: { src: "kitchen-wide", alt: "Finished kitchen with smooth gray cabinets" }, label: "Finished" },
+    ],
+  },
+  {
+    id: "roof",
+    tab: "Commercial roof",
+    short: "Roof",
+    kind: "Commercial",
+    thumb: "roof-finished",
+    title: "Commercial metal roof coating",
+    text: "A faded standing-seam roof was cleaned, masked at the parapet and coated, with the business open the whole time.",
+    steps: [
+      { photo: { src: "roof-before", alt: "Faded metal roof masked at the parapet" }, label: "Before" },
+      { photo: { src: "roof-coating", alt: "Metal roof halfway through coating" }, label: "Coating" },
+      { photo: { src: "roof-finished", alt: "Metal roof after coating" }, label: "Finished" },
+    ],
+  },
 ];

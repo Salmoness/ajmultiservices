@@ -1,14 +1,14 @@
 // Runs after `vite build`: renders the home page to static HTML so visitors (and Google) see content
 // before any JavaScript runs. Also writes app.html, an empty shell for /admin and /review/* pages.
 import { readFileSync, writeFileSync, readdirSync, rmSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 const template = readFileSync(join(dist, "index.html"), "utf8");
 
-const { render } = await import(join(root, "dist-ssr", "entry-server.js"));
+const { render } = await import(pathToFileURL(join(root, "dist-ssr", "entry-server.js")).href);
 
 // Preload the self-hosted font so headings don't wait for the stylesheet to discover it.
 const font = readdirSync(join(dist, "assets")).find((f) => f.startsWith("montserrat-latin-wght-normal") && f.endsWith(".woff2"));
