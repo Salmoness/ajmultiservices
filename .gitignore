@@ -1,5 +1,8 @@
 node_modules
 dist
+dist-ssr
+photos-original
 .env
 .env.*
+!.env.example
 ecosystem.config.cjs
