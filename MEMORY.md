@@ -1,14 +1,15 @@
 # MEMORY.md: what matters right now
 
 Living file. Rules for using it are in `CLAUDE.md`. Delete items once they stop mattering.
-Last updated: 2026-12-23
+Last updated: 2026-12-30
 
 ## Current focus
 
 - **New home page with AJ's real photos** (2026-12-22). Saymon approved the layout through the mock-up
   "AJ homepage photo plan" https://claude.ai/artifact/AbYq83LVXCoJxBLi84aTsT (rounds 1-4, incl. phone and tablet).
   Built into the code (Home.tsx, Services.tsx, Stories.tsx, Img.tsx, home.css, site.ts) and put on the Vercel
-  preview https://aj-painting-preview.vercel.app . Not committed yet; waiting on Saymon's review of the preview.
+  preview https://aj-painting-preview.vercel.app . Committed and pushed to `website-revamp` on 2026-12-30;
+  still waiting on Alejandro's review of the preview.
   - Section order: hero, trust band + service area, services (switch on phones/tablets), small jobs, how we work,
     project stories (prep to finish), quote. Nav follows that order.
   - Breakpoints: menu sheet and services switch at 1080px and below; phone redesigns at 699px and below.
@@ -32,12 +33,14 @@ Last updated: 2026-12-23
 
 ## Keep in mind
 
-- **Push not approved.** `website-revamp` exists only on Saymon's computer; `origin/main` (GitHub
-  Salmoness/ajmultiservices) is still the old site. Do not push or merge without Saymon's OK.
-- Uncommitted: Windows path fix in `ajmultiservices/scripts/prerender.mjs` (pathToFileURL), waiting on
-  Saymon's OK to commit. Also an untracked `package-lock.json` at this folder's root.
+- 2026-12-30: `website-revamp` is pushed to GitHub (Salmoness/ajmultiservices). It is not merged into `main`,
+  which is still the old site. Do not merge or deploy without Saymon's OK.
+- Untracked `package-lock.json` at this folder's root is an empty stray (no root package.json); left out of git.
 - Photo numbers (IMG_xxxx) must never appear in visitor-facing text or alt text.
 - The storefront photo has the jewelry store's signs blurred; keep it that way unless the store agrees.
-- Before launch: Gmail app password set on the live server for quote emails, and `npm audit` fixes
-  (one critical in `backend`).
+- Before launch: Gmail app password set on the live server for quote emails.
+- 2026-12-30: `npm audit` is clean in both folders (nodemailer 7 to 11, sharp 0.34 to 0.35, plus safe fixes).
+  nodemailer 11 drops a malformed Reply-To instead of repairing it; the quote is still saved and emailed.
+  Quote form tested end to end against the real database (test record deleted); the Gmail send itself was
+  not tested, since it needs the app password on the server.
 - Tailwind v4 syntax: use `text-(--var)` for CSS variables; `text-[--var]` compiles to invalid CSS.
