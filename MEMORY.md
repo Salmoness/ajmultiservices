@@ -1,7 +1,7 @@
 # MEMORY.md: what matters right now
 
 Living file. Rules for using it are in `CLAUDE.md`. Delete items once they stop mattering.
-Last updated: 2026-12-30
+Last updated: 2026-12-31
 
 ## Current focus
 
@@ -27,15 +27,19 @@ Last updated: 2026-12-30
 ## Open questions
 
 - Is AJ licensed and insured? The site must not claim it until Saymon confirms.
-- Hosting: Saymon's Hostinger plan is "Unlimited web hosting", which may not run Node.js apps
-  (Business/Cloud do). Not yet checked in hPanel.
 - Instagram: AJ has no account yet, so no Instagram link on the site.
 
 ## Keep in mind
 
+- 2026-12-31: Moving hosting from the DigitalOcean droplet (159.203.70.100, old site, nginx + Let's Encrypt)
+  to Hostinger. Hostinger now runs Node.js web apps on all web plans incl. Unlimited (help center, Dec 2026).
+  Plan: deploy from GitHub on a temporary hostingersite.com address, test, then point the A records for @ and
+  www at Namecheap (DNS is at Namecheap, not Hostinger) to Hostinger. Keep Namecheap's MX/SPF email-forwarding
+  records. Leave the droplet running untouched until the new site is confirmed; it is the way back.
+  Deploy settings are in README.md.
+
 - 2026-12-30: `website-revamp` is pushed to GitHub (Salmoness/ajmultiservices). It is not merged into `main`,
   which is still the old site. Do not merge or deploy without Saymon's OK.
-- Untracked `package-lock.json` at this folder's root is an empty stray (no root package.json); left out of git.
 - Photo numbers (IMG_xxxx) must never appear in visitor-facing text or alt text.
 - The storefront photo has the jewelry store's signs blurred; keep it that way unless the store agrees.
 - Before launch: Gmail app password set on the live server for quote emails.

@@ -1,0 +1,13 @@
+{
+  "name": "aj-painting-website",
+  "private": true,
+  "description": "AJ Painting Services website: Express backend in backend/ serves the Vite front end built from ajmultiservices/.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm ci --include=dev --prefix ajmultiservices && npm run build --prefix ajmultiservices && npm ci --omit=dev --prefix backend",
+    "start": "node backend/server.js"
+  }
+}
